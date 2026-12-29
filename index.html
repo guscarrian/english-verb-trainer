@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- Basic setup instructions -->  
+<html lang="en">
+<head>
+  <meta charset="UTF-8"> <!-- Standard UTF-8 character encoding -->
+  <title>English Verb Forms Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<!-- Adding body and setting up header --> 
+<body class="bg-slate-50 text-slate-800 min-h-screen py-10 px-4">
+  <div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Header --> 
+    <header class="text-center space-y-1">
+      <!-- English Verb Forms (Tenses) --> 
+      <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">🇬🇧 English Verb Forms</h1>
+      <!-- Fill in the missing verb forms and test your knowledge --> 
+      <p class="text-slate-600 text-sm">Fill in the missing verb forms and test your knowledge.</p>
+    </header>
+
+    <!-- Toggle bar for optional Spanish meaning column -->
+    <div class="flex justify-end">
+      <button type="button" id="toggle-spanish-btn" onclick="toggleSpanish()" class="px-4 py-2 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl shadow-sm transition">
+        🇪🇸 Show Spanish meanings
+      </button>
+    </div>
+
+    <!-- Table -->
+    <!-- Instead of hard-coding a table with X number of rows manually in HTML, it's smarter to write only the -->
+    <!-- table headers in HTML. If we leave the body empty, we can use JavaScript to dynamically generate the -->
+    <!-- rows we need from our verb list (below) -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+              <th class="p-3 w-12 text-center text-slate-400">#</th>
+              <!-- Optional Spanish meaning column (hidden by default) -->
+              <th class="p-3 spanish-col hidden text-indigo-700">Spanish</th>
+              <!-- 4 main tense forms -->
+              <th class="p-3">Imperative</th>
+              <th class="p-3">Present Simple</th>
+              <th class="p-3">Past Simple</th>
+              <th class="p-3">Present Perfect</th>
+            </tr>
+          </thead>
+          <tbody id="verb-tense-forms" class="divide-y divide-slate-100">
+            <!-- JavaScript will insert the rows here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Action buttons and test score footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <!-- Status: Not yet corrected -->
+        <div id="test-score" class="text-sm font-semibold text-slate-700">
+          Status: Not yet corrected
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <!-- Button -> Shuffle/New round -->
+          <button type="button" onclick="resetPractice()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200 rounded-xl transition">
+            Shuffle / New round
+          </button>
+          <!-- Button -> Show answers -->
+          <button type="button" onclick="showAnswers()" class="px-4 py-2 text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white rounded-xl shadow-sm transition">
+            Show answers
+          </button>
+          <!-- Button -> Correct answers -->
+          <button type="button" onclick="checkAnswers()" class="px-5 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">
+            Check answers
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List of verbs and tenses -->
+  <script>
+    
+    const verbDatabase = [
+      { imperative: "achieve", presentSimple: "achieves", pastSimple: "achieved", presentPerfect: "achieved", spanish: "lograr / conseguir" },
+      { imperative: "agree", presentSimple: "agrees", pastSimple: "agreed", presentPerfect: "agreed", spanish: "estar de acuerdo" },
+      { imperative: "allow", presentSimple: "allows", pastSimple: "allowed", presentPerfect: "allowed", spanish: "permitir" },
+      { imperative: "answer", presentSimple: "answers", pastSimple: "answered", presentPerfect: "answered", spanish: "responder" },
+      { imperative: "appear", presentSimple: "appears", pastSimple: "appeared", presentPerfect: "appeared", spanish: "aparecer / parecer" },
+      { imperative: "arrive", presentSimple: "arrives", pastSimple: "arrived", presentPerfect: "arrived", spanish: "llegar" },
+      { imperative: "ask", presentSimple: "asks", pastSimple: "asked", presentPerfect: "asked", spanish: "preguntar / pedir" },
+      { imperative: "be", presentSimple: "is", pastSimple: "was/were", presentPerfect: "been", spanish: "ser / estar" },
+      { imperative: "become", presentSimple: "becomes", pastSimple: "became", presentPerfect: "become", spanish: "convertirse / llegar a ser" },
+      { imperative: "begin", presentSimple: "begins", pastSimple: "began", presentPerfect: "begun", spanish: "empezar / comenzar" },
+      { imperative: "believe", presentSimple: "believes", pastSimple: "believed", presentPerfect: "believed", spanish: "creer" },
+      { imperative: "borrow", presentSimple: "borrows", pastSimple: "borrowed", presentPerfect: "borrowed", spanish: "pedir prestado" },
+      { imperative: "break", presentSimple: "breaks", pastSimple: "broke", presentPerfect: "broken", spanish: "romper" },
+      { imperative: "bring", presentSimple: "brings", pastSimple: "brought", presentPerfect: "brought", spanish: "traer" },
+      { imperative: "build", presentSimple: "builds", pastSimple: "built", presentPerfect: "built", spanish: "construir" },
+      { imperative: "buy", presentSimple: "buys", pastSimple: "bought", presentPerfect: "bought", spanish: "comprar" },
+      { imperative: "call", presentSimple: "calls", pastSimple: "called", presentPerfect: "called", spanish: "llamar" },
+      { imperative: "carry", presentSimple: "carries", pastSimple: "carried", presentPerfect: "carried", spanish: "llevar / cargar" },
+      { imperative: "catch", presentSimple: "catches", pastSimple: "caught", presentPerfect: "caught", spanish: "atrapar / coger" },
+      { imperative: "change", presentSimple: "changes", pastSimple: "changed", presentPerfect: "changed", spanish: "cambiar" },
+      { imperative: "choose", presentSimple: "chooses", pastSimple: "chose", presentPerfect: "chosen", spanish: "elegir / escoger" },
+      { imperative: "clean", presentSimple: "cleans", pastSimple: "cleaned", presentPerfect: "cleaned", spanish: "limpiar" },
+      { imperative: "come", presentSimple: "comes", pastSimple: "came", presentPerfect: "come", spanish: "venir" },
+      { imperative: "cook", presentSimple: "cooks", pastSimple: "cooked", presentPerfect: "cooked", spanish: "cocinar" },
+      { imperative: "cost", presentSimple: "costs", pastSimple: "cost", presentPerfect: "cost", spanish: "costar" },
+      { imperative: "create", presentSimple: "creates", pastSimple: "created", presentPerfect: "created", spanish: "crear" },
+      { imperative: "cut", presentSimple: "cuts", pastSimple: "cut", presentPerfect: "cut", spanish: "cortar" },
+      { imperative: "decide", presentSimple: "decides", pastSimple: "decided", presentPerfect: "decided", spanish: "decidir" },
+      { imperative: "describe", presentSimple: "describes", pastSimple: "described", presentPerfect: "described", spanish: "describir" },
+      { imperative: "do", presentSimple: "does", pastSimple: "did", presentPerfect: "done", spanish: "hacer" },
+      { imperative: "draw", presentSimple: "draws", pastSimple: "drew", presentPerfect: "drawn", spanish: "dibujar" },
+      { imperative: "drink", presentSimple: "drinks", pastSimple: "drank", presentPerfect: "drunk", spanish: "beber" },
+      { imperative: "drive", presentSimple: "drives", pastSimple: "drove", presentPerfect: "driven", spanish: "conducir" },
+      { imperative: "eat", presentSimple: "eats", pastSimple: "ate", presentPerfect: "eaten", spanish: "comer" },
+      { imperative: "enjoy", presentSimple: "enjoys", pastSimple: "enjoyed", presentPerfect: "enjoyed", spanish: "disfrutar" },
+      { imperative: "explain", presentSimple: "explains", pastSimple: "explained", presentPerfect: "explained", spanish: "explicar" },
+      { imperative: "fall", presentSimple: "falls", pastSimple: "fell", presentPerfect: "fallen", spanish: "caer" },
+      { imperative: "feel", presentSimple: "feels", pastSimple: "felt", presentPerfect: "felt", spanish: "sentir" },
+      { imperative: "find", presentSimple: "finds", pastSimple: "found", presentPerfect: "found", spanish: "encontrar" },
+      { imperative: "finish", presentSimple: "finishes", pastSimple: "finished", presentPerfect: "finished", spanish: "terminar / acabar" },
+      { imperative: "fly", presentSimple: "flies", pastSimple: "flew", presentPerfect: "flown", spanish: "volar" },
+      { imperative: "follow", presentSimple: "follows", pastSimple: "followed", presentPerfect: "followed", spanish: "seguir" },
+      { imperative: "forget", presentSimple: "forgets", pastSimple: "forgot", presentPerfect: "forgotten", spanish: "olvidar" },
+      { imperative: "get", presentSimple: "gets", pastSimple: "got", presentPerfect: "got/gotten", spanish: "obtener / conseguir" },
+      { imperative: "give", presentSimple: "gives", pastSimple: "gave", presentPerfect: "given", spanish: "dar" },
+      { imperative: "go", presentSimple: "goes", pastSimple: "went", presentPerfect: "gone", spanish: "ir" },
+      { imperative: "grow", presentSimple: "grows", pastSimple: "grew", presentPerfect: "grown", spanish: "crecer / cultivar" },
+      { imperative: "happen", presentSimple: "happens", pastSimple: "happened", presentPerfect: "happened", spanish: "ocurrir / pasar" },
+      { imperative: "have", presentSimple: "has", pastSimple: "had", presentPerfect: "had", spanish: "tener" },
+      { imperative: "hear", presentSimple: "hears", pastSimple: "heard", presentPerfect: "heard", spanish: "oír" },
+      { imperative: "help", presentSimple: "helps", pastSimple: "helped", presentPerfect: "helped", spanish: "ayudar" },
+      { imperative: "hold", presentSimple: "holds", pastSimple: "held", presentPerfect: "held", spanish: "sostener / mantener" },
+      { imperative: "hope", presentSimple: "hopes", pastSimple: "hoped", presentPerfect: "hoped", spanish: "esperar (deseo)" },
+      { imperative: "improve", presentSimple: "improves", pastSimple: "improved", presentPerfect: "improved", spanish: "mejorar" },
+      { imperative: "keep", presentSimple: "keeps", pastSimple: "kept", presentPerfect: "kept", spanish: "guardar / mantener" },
+      { imperative: "know", presentSimple: "knows", pastSimple: "knew", presentPerfect: "known", spanish: "saber / conocer" },
+      { imperative: "learn", presentSimple: "learns", pastSimple: "learned/learnt", presentPerfect: "learned/learnt", spanish: "aprender" },
+      { imperative: "leave", presentSimple: "leaves", pastSimple: "left", presentPerfect: "left", spanish: "salir / dejar / irse" },
+      { imperative: "lend", presentSimple: "lends", pastSimple: "lent", presentPerfect: "lent", spanish: "prestar" },
+      { imperative: "let", presentSimple: "lets", pastSimple: "let", presentPerfect: "let", spanish: "dejar / permitir" },
+      { imperative: "like", presentSimple: "likes", pastSimple: "liked", presentPerfect: "liked", spanish: "gustar" },
+      { imperative: "listen", presentSimple: "listens", pastSimple: "listened", presentPerfect: "listened", spanish: "escuchar" },
+      { imperative: "live", presentSimple: "lives", pastSimple: "lived", presentPerfect: "lived", spanish: "vivir" },
+      { imperative: "look", presentSimple: "looks", pastSimple: "looked", presentPerfect: "looked", spanish: "mirar / parecer" },
+      { imperative: "lose", presentSimple: "loses", pastSimple: "lost", presentPerfect: "lost", spanish: "perder" },
+      { imperative: "make", presentSimple: "makes", pastSimple: "made", presentPerfect: "made", spanish: "hacer / fabricar" },
+      { imperative: "mean", presentSimple: "means", pastSimple: "meant", presentPerfect: "meant", spanish: "significar / querer decir" },
+      { imperative: "meet", presentSimple: "meets", pastSimple: "met", presentPerfect: "met", spanish: "conocer / reunirse" },
+      { imperative: "move", presentSimple: "moves", pastSimple: "moved", presentPerfect: "moved", spanish: "mover / mudarse" },
+      { imperative: "need", presentSimple: "needs", pastSimple: "needed", presentPerfect: "needed", spanish: "necesitar" },
+      { imperative: "offer", presentSimple: "offers", pastSimple: "offered", presentPerfect: "offered", spanish: "ofrecer" },
+      { imperative: "open", presentSimple: "opens", pastSimple: "opened", presentPerfect: "opened", spanish: "abrir" },
+      { imperative: "pay", presentSimple: "pays", pastSimple: "paid", presentPerfect: "paid", spanish: "pagar" },
+      { imperative: "play", presentSimple: "plays", pastSimple: "played", presentPerfect: "played", spanish: "jugar / tocar" },
+      { imperative: "prefer", presentSimple: "prefers", pastSimple: "preferred", presentPerfect: "preferred", spanish: "preferir" },
+      { imperative: "prepare", presentSimple: "prepares", pastSimple: "prepared", presentPerfect: "prepared", spanish: "preparar" },
+      { imperative: "promise", presentSimple: "promises", pastSimple: "promised", presentPerfect: "promised", spanish: "prometer" },
+      { imperative: "put", presentSimple: "puts", pastSimple: "put", presentPerfect: "put", spanish: "poner" },
+      { imperative: "read", presentSimple: "reads", pastSimple: "read", presentPerfect: "read", spanish: "leer" },
+      { imperative: "remember", presentSimple: "remembers", pastSimple: "remembered", presentPerfect: "remembered", spanish: "recordar" },
+      { imperative: "run", presentSimple: "runs", pastSimple: "ran", presentPerfect: "run", spanish: "correr" },
+      { imperative: "say", presentSimple: "says", pastSimple: "said", presentPerfect: "said", spanish: "decir" },
+      { imperative: "see", presentSimple: "sees", pastSimple: "saw", presentPerfect: "seen", spanish: "ver" },
+      { imperative: "sell", presentSimple: "sells", pastSimple: "sold", presentPerfect: "sold", spanish: "vender" },
+      { imperative: "send", presentSimple: "sends", pastSimple: "sent", presentPerfect: "sent", spanish: "enviar" },
+      { imperative: "show", presentSimple: "shows", pastSimple: "showed", presentPerfect: "shown", spanish: "mostrar / enseñar" },
+      { imperative: "sit", presentSimple: "sits", pastSimple: "sat", presentPerfect: "sat", spanish: "sentarse" },
+      { imperative: "sleep", presentSimple: "sleeps", pastSimple: "slept", presentPerfect: "slept", spanish: "dormir" },
+      { imperative: "speak", presentSimple: "speaks", pastSimple: "spoke", presentPerfect: "spoken", spanish: "hablar" },
+      { imperative: "spend", presentSimple: "spends", pastSimple: "spent", presentPerfect: "spent", spanish: "gastar / pasar (tiempo)" },
+      { imperative: "stand", presentSimple: "stands", pastSimple: "stood", presentPerfect: "stood", spanish: "estar de pie" },
+      { imperative: "start", presentSimple: "starts", pastSimple: "started", presentPerfect: "started", spanish: "empezar / iniciar" },
+      { imperative: "stop", presentSimple: "stops", pastSimple: "stopped", presentPerfect: "stopped", spanish: "parar / detener" },
+      { imperative: "study", presentSimple: "studies", pastSimple: "studied", presentPerfect: "studied", spanish: "estudiar" },
+      { imperative: "take", presentSimple: "takes", pastSimple: "took", presentPerfect: "taken", spanish: "tomar / llevar" },
+      { imperative: "teach", presentSimple: "teaches", pastSimple: "taught", presentPerfect: "taught", spanish: "enseñar" },
+      { imperative: "tell", presentSimple: "tells", pastSimple: "told", presentPerfect: "told", spanish: "contar / decir" },
+      { imperative: "think", presentSimple: "thinks", pastSimple: "thought", presentPerfect: "thought", spanish: "pensar / creer" },
+      { imperative: "understand", presentSimple: "understands", pastSimple: "understood", presentPerfect: "understood", spanish: "entender / comprender" },
+      { imperative: "write", presentSimple: "writes", pastSimple: "wrote", presentPerfect: "written", spanish: "escribir" }
+    ];
+
+    const tenses = ["imperative", "presentSimple", "pastSimple", "presentPerfect"];
+    
+    // currentSession stores the verbs shown on the screen and which tense was chosen as the clue for each
+    let currentSession = [];
+
+    // Tracks whether the Spanish meaning column is currently visible
+    let showSpanish = false;
+
+    // Show or hide the Spanish column and update the button label
+    function toggleSpanish() {
+      showSpanish = !showSpanish;
+      const spanishCells = document.querySelectorAll(".spanish-col");
+      spanishCells.forEach(cell => {
+        cell.classList.toggle("hidden", !showSpanish);
+      });
+      const btn = document.getElementById("toggle-spanish-btn");
+      btn.textContent = showSpanish ? "🇪🇸 Hide Spanish meanings" : "🇪🇸 Show Spanish meanings";
+    }
+
+    // To generate the table dynamically:
+    // We need a function to run automatically when the page loads
+    // and also when the user clicks on the button Shuffle / New round
+    function initTable() {
+      const tbody = document.getElementById("verb-tense-forms");
+      tbody.innerHTML = ""; // To clear any old rows
+      
+      // First we shuffle the database of verbs and randomly pick 10 (it can be adjusted for more or less verbs)
+      const shuffled = [...verbDatabase].sort(() => 0.5 - Math.random()).slice(0, 10);
+      currentSession = [];
+
+      // Then we loop over each verb
+      shuffled.forEach((verb, index) => {
+        // and pick one random tense
+        const clueTense = tenses[Math.floor(Math.random() * tenses.length)];
+        currentSession.push({ verb, clueTense });
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 transition";
+
+        let html = `<td class="p-3 text-center text-xs text-slate-400 font-mono">${index + 1}</td>`;
+
+        // Optional Spanish meaning cell (respects current showSpanish toggle state)
+        html += `<td class="p-3 spanish-col ${showSpanish ? "" : "hidden"} text-slate-600 italic text-xs">${verb.spanish}</td>`;
+
+        // We create 4 table cells, one for each tense
+        tenses.forEach(tense => {
+          if (tense === clueTense) {
+            // If this is the clue tense, show it as static highlighted text (include "have/has" for presentPerfect)
+            const displayText = tense === "presentPerfect" ? `have/has ${verb[tense]}` : verb[tense];
+            html += `
+              <td class="p-2.5">
+                <span class="inline-block w-full py-1.5 px-2 bg-indigo-50 text-indigo-900 font-semibold rounded-lg border border-indigo-100">
+                  ${displayText}
+                </span>
+              </td>`;
+          } else if (tense === "presentPerfect") {
+            // Fixed "have/has" prefix that can't be deleted, styled as one input box
+            html += `
+              <td class="p-2.5">
+                <div class="input-wrapper flex items-center w-full bg-white border border-slate-300 rounded-lg focus-within:ring-2 focus-within:ring-indigo-500 transition overflow-hidden">
+                  <span class="pl-2 pr-1 text-slate-400 font-medium select-none whitespace-nowrap text-xs">have/has</span>
+                  <input 
+                    type="text" 
+                    data-row="${index}" 
+                    data-tense="${tense}" 
+                    autocomplete="off"
+                    class="verb-input w-full py-1.5 pr-2 bg-transparent text-slate-900 font-medium focus:outline-none text-sm"
+                    placeholder="..."
+                  />
+                </div>
+              </td>`;
+          } else {
+            // otherwise, make it a blank text box for the user to type in
+            html += `
+              <td class="p-2.5">
+                <input 
+                  type="text" 
+                  data-row="${index}" 
+                  data-tense="${tense}" 
+                  autocomplete="off"
+                  class="verb-input w-full py-1.5 px-2 bg-white border border-slate-300 rounded-lg text-slate-900 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none transition text-sm"
+                  placeholder="..."
+                />
+              </td>`;
+          }
+        });
+
+        tr.innerHTML = html;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("test-score").textContent = "Status: Fill in the fields and click 'Check answers'.";
+    }
+
+    // Helper function to expand slash-separated options into all valid answers
+    // e.g. "was/were" -> ["was", "were", "was/were"]
+    function getValidAnswers(expected) {
+      const normalized = expected.trim().toLowerCase();
+      const answers = new Set([normalized]);
+
+      const wordGroups = normalized.split(" ").map(word => word.split("/"));
+      let combinations = [""];
+
+      wordGroups.forEach(group => {
+        const next = [];
+        combinations.forEach(prefix => {
+          group.forEach(option => {
+            next.push(prefix ? `${prefix} ${option}` : option);
+          });
+        });
+        combinations = next;
+      });
+
+      combinations.forEach(combo => answers.add(combo));
+      return answers;
+    }
+
+    // This function is to check the user's answers - when clicking 'Check answers'
+    function checkAnswers() {
+      // We grab all input boxes that are currently on the screen
+      const inputs = document.querySelectorAll(".verb-input");
+      let correct = 0;
+      let total = inputs.length;
+
+      inputs.forEach(input => {
+        // For each input read the metadata we attached earlier
+        const row = input.dataset.row;
+        const tense = input.dataset.tense;
+
+        // We now find what was expected vs. what the user typed
+        const validAnswers = getValidAnswers(currentSession[row].verb[tense]);
+        const userVal = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+
+        // Target the outer wrapper for presentPerfect, or the input itself for other tenses
+        const box = input.closest(".input-wrapper") || input;
+
+        // We reset any previous green/red styling
+        box.classList.remove("border-slate-300", "bg-white", "border-emerald-500", "bg-emerald-50", "text-emerald-900", "border-rose-400", "bg-rose-50", "text-rose-900", "border-amber-400", "bg-amber-50", "text-amber-900");
+
+        // Now we compare the input
+        if (validAnswers.has(userVal)) {
+          correct++;
+          // Changing the color classes on the input (green) when right answer
+          box.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+        } else {
+          // Turns input red when wrong answer
+          box.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
+        }
+      });
+
+      // We update the score text
+      const scoreEl = document.getElementById("test-score");
+      scoreEl.innerHTML = `Result: <span class="font-bold text-indigo-600">${correct} / ${total}</span> correct (${Math.round((correct / total) * 100)}%)`;
+    }
+
+    // Revealing answers and initializing page
+    function showAnswers() {
+      const inputs = document.querySelectorAll(".verb-input");
+      inputs.forEach(input => {
+        const row = input.dataset.row;
+        const tense = input.dataset.tense;
+        // We overwrite whatever is in the box with the real answer
+        input.value = currentSession[row].verb[tense];
+
+        const box = input.closest(".input-wrapper") || input;
+        box.classList.remove("border-rose-400", "bg-rose-50", "text-rose-900", "border-slate-300", "bg-white");
+        box.classList.add("border-amber-400", "bg-amber-50", "text-amber-900"); // Turn amber
+      });
+      document.getElementById("test-score").textContent = "Showing all correct answers.";
+    }
+
+    function resetPractice() {
+      initTable();
+    }
+
+    // When the browser finishes loading the HTML structure, run initTable() immediately
+    window.addEventListener("DOMContentLoaded", initTable);
+
+  </script>
+
+</body>
+</html>
